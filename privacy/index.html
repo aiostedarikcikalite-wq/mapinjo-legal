@@ -133,12 +133,15 @@
       </div>
     </header>
     <main>
-      <div class="draft">DRAFT — this page is not yet in force.</div>
+      <div class="draft">
+        In force since 2026-12-01; legal review in progress. Changes will be announced on this page.
+      </div>
       <h1>Privacy Policy</h1>
       <p>
         <em
-          >Last updated: 2026-12-01 — DRAFT, not yet published. Items marked
-          <strong>[TO BE VERIFIED]</strong> are listed at the end.</em
+          >Last updated: 2026-12-01. In force since 2026-12-01; legal review in progress, and
+          changes will be announced on this page. Items marked <strong>[TO BE VERIFIED]</strong> are
+          listed at the end.</em
         >
       </p>
       <p>
@@ -149,10 +152,14 @@
         what we actually collect and do during the invitation-only beta. We do not show ads, and we
         never sell your data.
       </p>
+      <p>
+        When Mapinjo is released publicly, it will be offered in Türkiye and in other countries
+        outside the EU/EEA, the United Kingdom and the USA.
+      </p>
       <h2>1. What we collect</h2>
       <p>
         <strong>Account.</strong> Your email address and a password (stored only as a secure hash by
-        our authentication provider), your display name, and — optionally — a username, bio, country
+        our authentication service), your display name, and — optionally — a username, bio, country
         and profile photo. Registration requires confirming that you are
         <strong>18 or older</strong> (§6).
       </p>
@@ -164,22 +171,52 @@
         <strong>location (GPS/EXIF) metadata is removed</strong> before upload.
       </p>
       <p>
-        <strong>Beta feedback.</strong> When you send feedback from Settings, we receive your
-        category and message together with: app version, platform (iOS/Android), OS version, device
-        model and app language. Never screenshots, never your location, never tokens.
+        <strong>Photos, videos and sound.</strong> Photos and videos you capture with the camera for
+        a story or choose from your library, including the
+        <strong>sound recorded with videos</strong>. Videos are not yet stripped of metadata: a
+        video you choose from your library may still contain location metadata that your device
+        embedded when it was recorded. We plan to remove it before the public release; until then,
+        check your device's camera location setting if this matters to you.
+      </p>
+      <p>
+        <strong>Mapinjo Plus.</strong> If you subscribe, we receive your subscription status (plan,
+        trial and renewal dates, store). Payment is handled by Apple or Google; we never receive
+        your card details.
+      </p>
+      <p>
+        <strong>Beta feedback.</strong> When you use <strong>Send feedback</strong> in the profile
+        menu, we receive your category and message together with: app version, platform
+        (iOS/Android), OS version, device model and app language. Never screenshots, never your
+        location, never tokens.
       </p>
       <p>
         <strong>Crash reports.</strong> Crash reporting (Sentry) is switched off in the current
         version of the app: no crash or error reports are sent.
       </p>
       <p>
-        <strong>Usage analytics.</strong> Off by default. In the current version, analytics events
-        stay on your device even when enabled and never include personal content. If this ever
-        changes, we will ask you first.
+        <strong>Usage statistics.</strong> Off by default. Only if you turn them on in
+        <strong>Profile → menu (☰) → Privacy</strong>, the app sends a few anonymous events (for
+        example "trip created") to <strong>our own server in Türkiye</strong> (no analytics
+        company). Events contain no name, email, account id, content, search text or location, and
+        are deleted after 13 months. We plan to remove this option before the public release.
       </p>
       <p>
-        <strong>Permissions.</strong> Photo library access is requested only when you choose to
-        attach a photo. Mapinjo does not request device location permission.
+        <strong>Safety reports and blocks.</strong> When you report content, we store the content
+        type, the reason, your optional note and a copy of the reported content as it was at report
+        time, together with our moderation decisions, warnings and suspensions; we also store whom
+        you block. Purpose: keeping Mapinjo safe and enforcing the Terms. The reported user is never
+        told who reported them. Comments and chat messages are checked automatically against a list
+        of prohibited terms; rejected texts are not stored.
+      </p>
+      <p>
+        <strong>Technical logs.</strong> Our server records IP addresses, request times and error
+        codes for security and troubleshooting (see §4 for how long).
+      </p>
+      <p>
+        <strong>Permissions.</strong> Photo library access is requested only when you choose to add
+        a photo or video. Camera and microphone access are requested only when you choose to capture
+        a photo or video (with sound) for a story. Mapinjo does not request device location
+        permission.
       </p>
       <h2>2. Who can see your content</h2>
       <p>
@@ -201,8 +238,8 @@
         <tbody>
           <tr>
             <td>Our own server (self-hosted Supabase software), operated by us</td>
-            <td>Database, authentication, file storage, server functions</td>
-            <td>Türkiye (Istanbul)</td>
+            <td>Database, authentication, file storage, server functions, backups</td>
+            <td>Türkiye, on a server under our own control; no cloud hosting company is used</td>
           </tr>
           <tr>
             <td>DorukNet</td>
@@ -216,14 +253,16 @@
             <td>Supabase (on AWS), previous beta server</td>
             <td>
               Read-only copy of beta data as of 2026-11-30; no longer used by the app; to be stopped
-              on 2026-12-14 and deleted on 2026-12-30
+              on 2026-12-14 and deleted on 2026-12-30 at the latest
             </td>
             <td>eu-central-1 (Frankfurt, Germany)</td>
           </tr>
           <tr>
             <td>RevenueCat</td>
             <td>
-              Mapinjo Plus purchases: a pseudonymous user id and your purchase/subscription status
+              Mapinjo Plus purchases: a pseudonymous user id and your purchase/subscription status.
+              <strong>Still in use; we plan to stop using it before the public release</strong> and
+              then verify purchases directly with Apple/Google from our server in Türkiye
             </td>
             <td>USA</td>
           </tr>
@@ -232,7 +271,10 @@
             <td>
               App build and update delivery (update checks include your device's IP address); push
               notification delivery (push token and a fixed, generic notification text without names
-              or message content)
+              or message content).
+              <strong>Still in use; we plan to switch both off before the public release</strong>
+              (notifications then go directly through Apple/Google, store builds do not check for
+              updates)
             </td>
             <td>USA</td>
           </tr>
@@ -240,8 +282,8 @@
             <td>Google Maps Platform</td>
             <td>
               Place search: the search text you type and the map area you search around, sent
-              through our server without your account details; on Android, map tiles are loaded
-              directly by your device
+              through our server without your account details or your IP address; on Android, map
+              tiles are loaded directly by your device (your IP address reaches Google)
             </td>
             <td>Google infrastructure; see Google's Privacy Policy</td>
           </tr>
@@ -249,7 +291,8 @@
             <td>Apple / Google</td>
             <td>
               Beta distribution (TestFlight / Google Play) with their own beta analytics and crash
-              summaries; push notification delivery (APNs / FCM); on iOS the map is Apple Maps
+              summaries; Mapinjo Plus purchases (between you and Apple/Google); push notification
+              delivery (APNs / FCM); on iOS the map is Apple Maps
             </td>
             <td>per Apple/Google</td>
           </tr>
@@ -257,26 +300,51 @@
       </table>
       <p>
         Your account data and content are stored in Türkiye. The services above that are located
-        outside Türkiye receive only the data listed for them; this is a transfer abroad in the
-        sense of Turkish data-protection law (KVKK Article 9). We rely on
-        <strong
-          >[TO BE VERIFIED AFTER LEGAL REVIEW: the KVKK Art. 9 transfer mechanism — explicit consent
-          collected at sign-up, or standard contractual clauses/undertakings notified to the Turkish
-          Data Protection Board]</strong
-        >.
+        outside Türkiye receive only the limited data listed for them, and only to provide the
+        service. The safeguards and legal basis for these transfers under KVKK Article 9 are being
+        assessed for each provider; <strong>we do not rely on your explicit consent</strong> for
+        them. We are reducing these transfers: RevenueCat and Expo are planned to be removed before
+        the public release.
       </p>
       <h2>4. Retention and deletion</h2>
       <p>
         You can delete your account in the app:
-        <strong>Settings → Privacy → Account &amp; deletion.</strong> Deletion is immediate and
-        permanent for your profile, stories, highlights, photos, journal, likes, saves, follows,
-        feedback — and every trip you own, including everything other members added to those trips.
-        Contributions you made to <em>other people's</em> trips (places, plans, reservations, chat
-        messages) remain with those trips <strong>without your name</strong>. Backups may retain
-        deleted data for up to 30 days before it is gone everywhere (7 days on our server, 30 days
-        on an encrypted second copy, both in Türkiye); data deleted after 2026-11-30 also remains in
-        the read-only Frankfurt copy until that copy is deleted on 2026-12-30. A small number of
-        storage files may survive briefly in a state nobody can access, pending automated cleanup.
+        <strong>Profile → menu (☰) → Privacy → Account &amp; deletion</strong> (or see
+        https://mapinjo.com/delete-account/). Deletion is immediate and permanent for your profile,
+        stories, highlights, photos, journal, likes, saves, follows, feedback — and every trip you
+        own, including everything other members added to those trips. Contributions you made to
+        <em>other people's</em> trips (places, plans, reservations, chat messages) currently remain
+        with those trips <strong>without your name</strong>. We have decided that your chat messages
+        will be deleted instead; this change is planned before the public release. If you want your
+        messages removed before then, write to privacy@mapinjo.com.
+      </p>
+      <p>
+        <strong>Backups:</strong> deleted data can remain in our backups for up to
+        <strong>30 days</strong> (7 days on our server, up to 30 days on an encrypted second copy;
+        both in Türkiye), after which it is gone everywhere. Data deleted after 2026-11-30 also
+        remains in the read-only Frankfurt copy until that copy is deleted on 2026-12-30 at the
+        latest. A small number of storage files may survive briefly in a state nobody can access,
+        pending automated cleanup.
+      </p>
+      <p>
+        <strong>Safety reports and moderation records</strong> are kept for
+        <strong>12 months after the case is closed</strong>; cases involving child safety, a legal
+        claim or a request from an authority are kept as long as required. They stay even if the
+        reporter or the reported user deletes their account, but the reporter's account link is
+        removed on deletion. Your blocks are deleted with your account.
+        <strong>[TO BE VERIFIED]</strong>: the automatic 12-month deletion job is being added; until
+        then we delete these records manually.
+      </p>
+      <p>
+        <strong>Support emails</strong> are kept until the matter is resolved and for at most 24
+        months. A technical record that an account deletion was carried out (an internal id, the
+        date and the cleanup status; no email, name or content) is kept for at most 12 months.
+      </p>
+      <p>
+        <strong>Traffic records:</strong> as a hosting provider under Turkish Law No. 5651, we keep
+        traffic records (IP address, connection time; no content) for <strong>1 year</strong> and
+        then delete them. <strong>[TO BE VERIFIED]</strong>: the 1-year retention is being
+        configured on our server; until then these records may be deleted sooner.
       </p>
       <p>
         <strong>Beta data policy.</strong> When the beta program ends, your account and content are
@@ -286,11 +354,13 @@
       </p>
       <h2>5. Your rights</h2>
       <p>
-        Under the Turkish KVKK (Article 11) and the GDPR you may request access, correction,
-        deletion, restriction, portability, or object to processing. Deletion and correction are
-        available directly in the app; for anything else contact us at
-        <strong>privacy@mapinjo.com</strong>. Email sent to our contact addresses is received in our
-        mailbox at <strong>DorukNet</strong> in Türkiye (see the table above).
+        Under the Turkish KVKK (Article 11) you may request access, correction, deletion,
+        information about the recipients of your data, or object to processing. Deletion and
+        correction are available directly in the app; for anything else write to
+        <strong>privacy@mapinjo.com</strong> from your account's email address, or by post to
+        <strong>Ömer Selçok, &lt;POSTA_ADRESİ&gt;</strong>. We answer within 30 days. Email sent to
+        our contact addresses is received in our mailbox at <strong>DorukNet</strong> in Türkiye
+        (see the table above).
       </p>
       <h2>6. Age requirement</h2>
       <p>
@@ -303,11 +373,12 @@
         will be announced in the app.
       </p>
       <hr />
-      <h3>Items pending verification before publication</h3>
+      <h3>Open items (legal review in progress)</h3>
       <ol>
         <li>
           Operator identity as stated must match the Apple Developer and Google Play developer
-          account identities (<strong>verify before publishing</strong>).
+          account identities (<strong>verify before publishing</strong>); postal address to be added
+          (placeholder &lt;POSTA_ADRESİ&gt;).
         </li>
         <li>
           Email moved to DorukNet (Türkiye) on 2026-11-30: account emails are sent from
@@ -321,11 +392,18 @@
           build environment; production builds have a hard kill switch).
         </li>
         <li>
-          KVKK Article 9 cross-border transfer mechanism — **requires legal review** (consent at
-          sign-up vs. notified undertakings/SCCs), plus a VERBIS registration-obligation assessment
-          for an individual developer.
+          KVKK Article 9 safeguards for the remaining recipients abroad — **requires legal review**;
+          explicit consent is not used for these regular transfers.
         </li>
-        <li>Final hosting URL (see <code>docs/legal/README.md</code>).</li>
+        <li>
+          1-year traffic-record retention (Law No. 5651) — <strong>[TO BE VERIFIED]</strong> once
+          configured on the server.
+        </li>
+        <li>
+          Automatic deletion of moderation records after 12 months —
+          <strong>[TO BE VERIFIED]</strong> once the job is added.
+        </li>
+        <li>Location metadata in videos — removal planned before the public release.</li>
       </ol>
     </main>
     <footer>

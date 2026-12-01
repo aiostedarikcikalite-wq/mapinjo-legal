@@ -1,6 +1,6 @@
 """Mapinjo tanıtım sayfasını üretir: / (EN) ve /tr/ (TR).
 Çalıştır: python3 build_landing.py
-Hukuk sayfaları (privacy/, terms/) bu betikle değişmez; Acer'daki travelogue reposundan üretilir.
+Hukuk sayfaları (privacy/, terms/, support/, delete-account/) bu betikle değişmez; Acer'daki travelogue reposundan üretilir.
 Mağaza bağlantıları gelince STORE_* değişkenlerini doldurup yeniden çalıştır.
 """
 from pathlib import Path
@@ -42,7 +42,8 @@ T = {
         "privacy": "No ads and no selling of your data. Trips are private unless you choose to share them. You can delete your account from inside the app.",
         "legal_h": "Legal", "contact_h": "Contact",
         "legal": [("privacy/", "Privacy Policy", "English"), ("privacy/tr/", "Gizlilik Politikası", "Türkçe"),
-                  ("terms/", "Terms of Service", "English"), ("terms/tr/", "Kullanım Koşulları", "Türkçe")],
+                  ("terms/", "Terms of Service", "English"), ("terms/tr/", "Kullanım Koşulları", "Türkçe"),
+                  ("support/", "Support", "English"), ("delete-account/", "Delete your account", "English")],
         "contact": "Support and abuse reports: support@mapinjo.com · Privacy requests: privacy@mapinjo.com",
         "footer": "Mapinjo is operated by Ömer Selçok, an individual developer. “Ominova Studio” is a public-facing brand name, not a separate legal entity.",
     },
@@ -77,7 +78,8 @@ T = {
         "privacy": "Reklam yok, verilerin satılmaz. Paylaşmayı seçmediğin sürece gezilerin gizli kalır. Hesabını uygulamanın içinden silebilirsin.",
         "legal_h": "Hukuki belgeler", "contact_h": "İletişim",
         "legal": [("privacy/tr/", "Gizlilik Politikası", "Türkçe"), ("privacy/", "Privacy Policy", "English"),
-                  ("terms/tr/", "Kullanım Koşulları", "Türkçe"), ("terms/", "Terms of Service", "English")],
+                  ("terms/tr/", "Kullanım Koşulları", "Türkçe"), ("terms/", "Terms of Service", "English"),
+                  ("support/tr/", "Destek", "Türkçe"), ("delete-account/tr/", "Hesabınızı silin", "Türkçe")],
         "contact": "Destek ve ihlal bildirimleri: support@mapinjo.com · Gizlilik talepleri: privacy@mapinjo.com",
         "footer": "Mapinjo, bireysel geliştirici Ömer Selçok tarafından işletilir. “Ominova Studio” bir marka adıdır, ayrı bir tüzel kişilik değildir.",
     },
