@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Mapinjo hesap bağlantısı</title>
+    <!--
+      Mapinjo auth email landing page (https://mapinjo.com/auth/callback/).
+      Source of truth: app repo docs/legal/site/auth/callback/index.html.
+
+      Two entry modes:
+      1. Before verification (bridge email templates):
+         ?token_hash=…&type=recovery|signup|magiclink|email_change|invite&redirect_to=…
+         Nothing is spent on page load. "Open in Mapinjo" goes to GoTrue's
+         /verify, which redirects into the app. On a computer, recovery can be
+         finished here instead.
+      2. After verification (GoTrue redirected here; SITE_URL fallback or the
+         "set it here" choice): #access_token=…&refresh_token=…&type=…
+         or #error=…&error_code=…
+
+      Privacy: tokens live only in this page's memory. The fragment is removed
+      from the address bar at once, nothing is stored, logged or sent anywhere
+      except api.mapinjo.com (verify, set password, sign out).
+    -->
+    <style>
+      :root {
+        --bg: #f3f4f6;
+        --card: #ffffff;
+        --fg: #111827;
+        --muted: #4b5563;
+        --brand: #1f6feb;
+        --ok: #1b7a31;
+        --err: #b42318;
+        --line: #e5e7eb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0f14;
+          --card: #161b22;
+          --fg: #e6edf3;
+          --muted: #9da7b3;
+          --brand: #4c8dff;
+          --ok: #3fb950;
+          --err: #ff7b72;
+          --line: #30363d;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          16px/1.5 -apple-system,
+          'Segoe UI',
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 32px 16px;
+      }
+      .card {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 24px;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 22px;
+        color: var(--brand);
+        margin: 0 0 16px;
+      }
+      h1 {
+        font-size: 20px;
+        line-height: 28px;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 0 0 12px;
+        color: var(--muted);
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 12px 16px;
+        border-radius: 8px;
+        border: 0;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        margin: 0 0 10px;
+      }
+      .primary {
+        background: var(--brand);
+        color: #fff;
+      }
+      .secondary {
+        background: transparent;
+        color: var(--brand);
+        border: 1px solid var(--line);
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin: 12px 0 4px;
+      }
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 16px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--fg);
+      }
+      ul.rules {
+        list-style: none;
+        padding: 0;
+        margin: 8px 0 16px;
+        font-size: 14px;
+      }
+      ul.rules li {
+        color: var(--muted);
+      }
+      ul.rules li.met {
+        color: var(--ok);
+        font-weight: 600;
+      }
+      ul.rules li::before {
+        content: '○ ';
+      }
+      ul.rules li.met::before {
+        content: '✓ ';
+      }
+      .error {
+        color: var(--err);
+        font-weight: 600;
+      }
+      .foot {
+        font-size: 13px;
+        margin-top: 16px;
+      }
+      .foot a {
+        color: var(--brand);
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="card">
+        <p class="brand">Mapinjo</p>
+        <div id="view"></div>
+        <p class="foot" id="foot"></p>
+      </div>
+    </main>
+    <noscript>
+      <p style="text-align: center">
+        Bu sayfa JavaScript gerektirir. / This page needs JavaScript. support@mapinjo.com
+      </p>
+    </noscript>
+    <script>
+      (function () {
+        'use strict';
+        var API = 'https://api.mapinjo.com/auth/v1';
+        // Public anon key of the self-hosted beta (the same value every app
+        // build carries). GoTrue's gateway refuses calls without it. Update it
+        // here if the server's ANON_KEY is ever rotated.
+        var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk1OTc3MjgzLCJleHAiOjE5NTM2NTcyODN9.pZRZKdUdUs7bBAV7Ut4F6x7VY2UvJZr0fedx7IZFmko';
+        var BRIDGE = 'https://mapinjo.com/auth/callback/';
+        var APP_CALLBACKS = ['mapinjo://auth/callback', 'travelogue://auth/callback'];
+        var TYPES = ['recovery', 'signup', 'magiclink', 'email_change', 'invite'];
+        var MIN = 8; // GOTRUE_PASSWORD_MIN_LENGTH on api.mapinjo.com
+        var MAX_BYTES = 72; // bcrypt ceiling; GoTrue refuses longer passwords
+
+        var tr = (navigator.language || '').toLowerCase().indexOf('tr') === 0;
+        document.documentElement.lang = tr ? 'tr' : 'en';
+        var T = tr
+          ? {
+              title: 'Mapinjo hesap bağlantısı',
+              openApp: 'Mapinjo’da aç',
+              openHint:
+                'Uygulama açılmazsa Mapinjo’nun bu telefonda kurulu olduğundan emin olun ve e-postadaki bağlantıya tekrar dokunun.',
+              phoneTitle: 'Bu bağlantıyı telefonunuzda açın',
+              phoneText:
+                'Mapinjo bir telefon uygulamasıdır. E-postayı Mapinjo kurulu telefonunuzda açıp bağlantıya oradan dokunun.',
+              hereRecovery: 'Şifremi bu tarayıcıda değiştir',
+              hereConfirm: 'Bu tarayıcıda onayla',
+              continueTitle: {
+                recovery: 'Şifrenizi sıfırlayın',
+                signup: 'E-posta adresinizi doğrulayın',
+                magiclink: 'Mapinjo’ya giriş yapın',
+                email_change: 'E-posta değişikliğini onaylayın',
+                invite: 'Mapinjo davetiniz',
+              },
+              newPwTitle: 'Yeni şifre belirleyin',
+              newPw: 'Yeni şifre',
+              confirmPw: 'Şifreyi onayla',
+              rulesMin: 'En az ' + MIN + ' karakter',
+              rulesMax: 'En fazla ' + MAX_BYTES + ' karakter (ş, ğ gibi harfler 2 sayılır)',
+              rulesNone: 'Harf, rakam veya simge zorunlu değil.',
+              save: 'Şifreyi güncelle',
+              mismatch: 'Şifreler eşleşmiyor.',
+              tooShort: 'Şifre en az ' + MIN + ' karakter olmalıdır.',
+              tooLong: 'Bu şifre çok uzun. En fazla ' + MAX_BYTES + ' karakter kullanın.',
+              same: 'Yeni şifreniz mevcut şifrenizden farklı olmalıdır.',
+              weak: 'Bu şifre kullanılamıyor. Lütfen farklı bir şifre seçin.',
+              failed: 'Şifre güncellenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+              sessionGone:
+                'Bu bağlantının oturumu sona erdi. Mapinjo uygulamasından yeni bir bağlantı isteyin.',
+              doneTitle: 'Şifreniz güncellendi',
+              doneText: 'Mapinjo uygulamasında e-posta adresiniz ve yeni şifrenizle giriş yapın.',
+              confirmedTitle: 'İşlem tamamlandı',
+              confirmedText: 'Mapinjo uygulamasında e-posta adresiniz ve şifrenizle giriş yapın.',
+              orApp: 'Bunun yerine Mapinjo uygulamasında devam etmek için:',
+              invalidTitle: 'Bağlantı geçersiz',
+              invalidText:
+                'Bu bağlantının süresi dolmuş veya daha önce kullanılmış olabilir. Mapinjo uygulamasında “Şifrenizi mi unuttunuz?” ile yeni bir bağlantı isteyin.',
+              emptyTitle: 'Mapinjo hesap bağlantıları',
+              emptyText:
+                'Bu sayfa Mapinjo e-postalarındaki bağlantılar içindir. E-postadaki bağlantıya Mapinjo kurulu telefonunuzdan dokunun.',
+              help: 'Yardım: ',
+            }
+          : {
+              title: 'Mapinjo account link',
+              openApp: 'Open in Mapinjo',
+              openHint:
+                'If the app does not open, make sure Mapinjo is installed on this phone and tap the link in the email again.',
+              phoneTitle: 'Open this link on your phone',
+              phoneText:
+                'Mapinjo is a phone app. Open the email on the phone where Mapinjo is installed and tap the link there.',
+              hereRecovery: 'Change my password in this browser',
+              hereConfirm: 'Confirm in this browser',
+              continueTitle: {
+                recovery: 'Reset your password',
+                signup: 'Confirm your email',
+                magiclink: 'Sign in to Mapinjo',
+                email_change: 'Confirm your email change',
+                invite: 'Your Mapinjo invitation',
+              },
+              newPwTitle: 'Choose a new password',
+              newPw: 'New password',
+              confirmPw: 'Confirm password',
+              rulesMin: 'At least ' + MIN + ' characters',
+              rulesMax: 'At most ' + MAX_BYTES + ' characters (letters such as ş or ğ count as 2)',
+              rulesNone: 'Letters, numbers or symbols are not required.',
+              save: 'Update password',
+              mismatch: 'Passwords do not match.',
+              tooShort: 'Password must be at least ' + MIN + ' characters.',
+              tooLong: 'This password is too long. Use at most ' + MAX_BYTES + ' characters.',
+              same: 'Your new password must be different from your current password.',
+              weak: 'This password is not allowed. Choose a different one.',
+              failed: 'The password could not be updated. Check your connection and try again.',
+              sessionGone: 'This link’s session has ended. Request a new link in the Mapinjo app.',
+              doneTitle: 'Your password was updated',
+              doneText: 'Log in to the Mapinjo app with your email and your new password.',
+              confirmedTitle: 'Done',
+              confirmedText: 'Log in to the Mapinjo app with your email and password.',
+              orApp: 'To continue in the Mapinjo app instead:',
+              invalidTitle: 'Link not valid',
+              invalidText:
+                'This link has expired or was already used. In the Mapinjo app, use “Forgot your password?” to request a new one.',
+              emptyTitle: 'Mapinjo account links',
+              emptyText:
+                'This page is for the links in Mapinjo emails. Tap the link in the email on the phone where Mapinjo is installed.',
+              help: 'Help: ',
+            };
+        document.title = T.title;
+
+        var view = document.getElementById('view');
+        var foot = document.getElementById('foot');
+        foot.appendChild(document.createTextNode(T.help));
+        var mail = document.createElement('a');
+        mail.href = 'mailto:support@mapinjo.com';
+        mail.textContent = 'support@mapinjo.com';
+        foot.appendChild(mail);
+
+        // ---- read and immediately hide the URL material ----
+        var query = new URLSearchParams(location.search);
+        var frag = new URLSearchParams(location.hash.replace(/^#/, ''));
+        var rawFragment = location.hash.replace(/^#/, '');
+        try {
+          history.replaceState(null, '', location.pathname);
+        } catch (e) {
+          /* ignore */
+        }
+        function param(name) {
+          return frag.get(name) || query.get(name);
+        }
+
+        var mobile =
+          /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        function el(tag, attrs, text) {
+          var node = document.createElement(tag);
+          for (var k in attrs || {}) node.setAttribute(k, attrs[k]);
+          if (text) node.textContent = text;
+          return node;
+        }
+        function show(nodes) {
+          view.textContent = '';
+          nodes.forEach(function (n) {
+            view.appendChild(n);
+          });
+        }
+        function bytes(s) {
+          var n = 0;
+          for (var i = 0; i < s.length; i++) {
+            var c = s.codePointAt(i);
+            if (c > 0xffff) i++;
+            n += c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+          }
+          return n;
+        }
+        function chars(s) {
+          return Array.from(s).length;
+        }
+        function appCallback(value) {
+          return APP_CALLBACKS.indexOf(value) >= 0 ? value : APP_CALLBACKS[0];
+        }
+        function verifyUrl(hash, type, redirect) {
+          return (
+            API +
+            '/verify?token=' +
+            encodeURIComponent(hash) +
+            '&type=' +
+            encodeURIComponent(type) +
+            '&redirect_to=' +
+            encodeURIComponent(redirect)
+          );
+        }
+        function invalid() {
+          show([el('h1', {}, T.invalidTitle), el('p', {}, T.invalidText)]);
+        }
+        function signOut(token) {
+          // Leave no web session behind; the app signs in on its own.
+          return fetch(API + '/logout?scope=local', {
+            method: 'POST',
+            headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + token },
+          }).catch(function () {});
+        }
+
+        // ---- error from GoTrue ----
+        if (param('error') || param('error_code')) {
+          invalid();
+          return;
+        }
+
+        var type = param('type');
+        if (type && TYPES.indexOf(type) < 0) type = null;
+
+        // ---- mode 1: before verification ----
+        var tokenHash = query.get('token_hash');
+        if (tokenHash) {
+          if (!/^[A-Za-z0-9_-]{10,200}$/.test(tokenHash) || !type) {
+            invalid();
+            return;
+          }
+          var appTarget = verifyUrl(tokenHash, type, appCallback(query.get('redirect_to')));
+          var webTarget = verifyUrl(tokenHash, type, BRIDGE);
+          var nodes = [el('h1', {}, T.continueTitle[type])];
+          if (mobile) {
+            nodes.push(
+              el('a', { class: 'btn primary', href: appTarget, id: 'open-app' }, T.openApp)
+            );
+            nodes.push(el('p', {}, T.openHint));
+            if (type === 'recovery') {
+              nodes.push(el('a', { class: 'btn secondary', href: webTarget }, T.hereRecovery));
+            }
+          } else {
+            nodes.push(el('p', {}, T.phoneText));
+            if (type === 'recovery') {
+              nodes.push(el('a', { class: 'btn primary', href: webTarget }, T.hereRecovery));
+            } else if (type === 'signup' || type === 'email_change' || type === 'invite') {
+              nodes.push(el('a', { class: 'btn secondary', href: webTarget }, T.hereConfirm));
+            }
+          }
+          show(nodes);
+          return;
+        }
+
+        // ---- mode 2: after verification ----
+        var accessToken = frag.get('access_token');
+        var refreshToken = frag.get('refresh_token');
+        var code = query.get('code');
+        if (!accessToken && !code) {
+          show([el('h1', {}, T.emptyTitle), el('p', {}, T.emptyText)]);
+          return;
+        }
+
+        // Hand-off to the app (exact material GoTrue gave us).
+        var handoff =
+          APP_CALLBACKS[0] + (code ? '?code=' + encodeURIComponent(code) : '#' + rawFragment);
+
+        if (!accessToken || !refreshToken) {
+          // PKCE code: only the app holding the verifier can use it.
+          show([
+            el('h1', {}, T.continueTitle[type || 'signup']),
+            el('a', { class: 'btn primary', href: handoff }, T.openApp),
+            el('p', {}, mobile ? T.openHint : T.phoneText),
+          ]);
+          return;
+        }
+
+        if (type !== 'recovery') {
+          if (mobile) {
+            show([
+              el('h1', {}, T.continueTitle[type || 'signup']),
+              el('a', { class: 'btn primary', href: handoff }, T.openApp),
+              el('p', {}, T.openHint),
+            ]);
+          } else {
+            signOut(accessToken);
+            show([el('h1', {}, T.confirmedTitle), el('p', {}, T.confirmedText)]);
+          }
+          return;
+        }
+
+        // Recovery: set the new password here (or hand off on a phone).
+        var pw = el('input', { type: 'password', id: 'pw', autocomplete: 'new-password' });
+        var pw2 = el('input', { type: 'password', id: 'pw2', autocomplete: 'new-password' });
+        var ruleMin = el('li', {}, T.rulesMin);
+        var ruleMax = el('li', { hidden: '' }, T.rulesMax);
+        var rules = el('ul', { class: 'rules', 'aria-live': 'polite' });
+        rules.appendChild(ruleMin);
+        rules.appendChild(ruleMax);
+        rules.appendChild(el('li', { class: 'met' }, T.rulesNone));
+        var msg = el('p', { class: 'error', role: 'alert' });
+        var save = el('button', { class: 'btn primary', type: 'submit' }, T.save);
+        var form = el('form', { novalidate: '' });
+        [
+          el('label', { for: 'pw' }, T.newPw),
+          pw,
+          rules,
+          el('label', { for: 'pw2' }, T.confirmPw),
+          pw2,
+          el('div', { style: 'height:12px' }),
+          msg,
+          save,
+        ].forEach(function (n) {
+          form.appendChild(n);
+        });
+        function refresh() {
+          ruleMin.className = chars(pw.value) >= MIN ? 'met' : '';
+          var over = bytes(pw.value) > MAX_BYTES;
+          if (over) ruleMax.removeAttribute('hidden');
+          else ruleMax.setAttribute('hidden', '');
+          ruleMax.className = over ? 'error' : '';
+        }
+        pw.addEventListener('input', refresh);
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          msg.textContent = '';
+          if (chars(pw.value) < MIN) return void (msg.textContent = T.tooShort);
+          if (bytes(pw.value) > MAX_BYTES) return void (msg.textContent = T.tooLong);
+          if (pw.value !== pw2.value) return void (msg.textContent = T.mismatch);
+          save.disabled = true;
+          fetch(API + '/user', {
+            method: 'PUT',
+            headers: {
+              apikey: ANON_KEY,
+              Authorization: 'Bearer ' + accessToken,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ password: pw.value }),
+          })
+            .then(function (res) {
+              return res
+                .json()
+                .catch(function () {
+                  return {};
+                })
+                .then(function (body) {
+                  return { ok: res.ok, status: res.status, body: body };
+                });
+            })
+            .then(function (r) {
+              if (r.ok) {
+                signOut(accessToken);
+                accessToken = null;
+                show([el('h1', {}, T.doneTitle), el('p', {}, T.doneText)]);
+                return;
+              }
+              var codeName = (r.body && r.body.error_code) || '';
+              var text = (r.body && (r.body.msg || r.body.message)) || '';
+              msg.textContent =
+                codeName === 'same_password'
+                  ? T.same
+                  : codeName === 'weak_password'
+                    ? ((r.body.weak_password && r.body.weak_password.reasons) || []).indexOf(
+                        'length'
+                      ) >= 0
+                      ? T.tooShort
+                      : T.weak
+                    : /longer than 72|72 bytes/i.test(text)
+                      ? T.tooLong
+                      : r.status === 401 || r.status === 403
+                        ? T.sessionGone
+                        : T.failed;
+              save.disabled = false;
+            })
+            .catch(function () {
+              msg.textContent = T.failed;
+              save.disabled = false;
+            });
+        });
+
+        var nodes2 = [el('h1', {}, T.newPwTitle), form];
+        if (mobile) {
+          nodes2.push(el('p', { style: 'margin-top:16px' }, T.orApp));
+          nodes2.push(el('a', { class: 'btn secondary', href: handoff }, T.openApp));
+        }
+        show(nodes2);
+        refresh();
+      })();
+    </script>
+  </body>
+</html>
