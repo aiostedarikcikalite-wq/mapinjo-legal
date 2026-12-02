@@ -139,7 +139,7 @@
       <h1>Privacy Policy</h1>
       <p>
         <em
-          >Last updated: 2026-12-01. In force since 2026-12-01; legal review in progress, and
+          >Last updated: 2026-12-02. In force since 2026-12-01; legal review in progress, and
           changes will be announced on this page. Items marked <strong>[TO BE VERIFIED]</strong> are
           listed at the end.</em
         >
@@ -173,10 +173,10 @@
       <p>
         <strong>Photos, videos and sound.</strong> Photos and videos you capture with the camera for
         a story or choose from your library, including the
-        <strong>sound recorded with videos</strong>. Videos are not yet stripped of metadata: a
-        video you choose from your library may still contain location metadata that your device
-        embedded when it was recorded. We plan to remove it before the public release; until then,
-        check your device's camera location setting if this matters to you.
+        <strong>sound recorded with videos</strong>. Location metadata is also removed from videos
+        before upload in app builds made from 2026-12-02 on. Older beta builds may still upload a
+        video from your library with the location your device embedded when it was recorded; update
+        the app, or check your device's camera location setting if this matters to you.
       </p>
       <p>
         <strong>Mapinjo Plus.</strong> If you subscribe, we receive your subscription status (plan,
@@ -194,11 +194,10 @@
         version of the app: no crash or error reports are sent.
       </p>
       <p>
-        <strong>Usage statistics.</strong> Off by default. Only if you turn them on in
-        <strong>Profile → menu (☰) → Privacy</strong>, the app sends a few anonymous events (for
-        example "trip created") to <strong>our own server in Türkiye</strong> (no analytics
-        company). Events contain no name, email, account id, content, search text or location, and
-        are deleted after 13 months. We plan to remove this option before the public release.
+        <strong>Usage statistics.</strong> Mapinjo does not collect usage statistics. Since
+        2026-12-02 our server refuses usage events from every app version; older beta builds may
+        still show a switch for them under <strong>Profile → menu (☰) → Privacy</strong>, but
+        nothing is stored.
       </p>
       <p>
         <strong>Safety reports and blocks.</strong> When you report content, we store the content
@@ -269,12 +268,15 @@
           <tr>
             <td>Expo (EAS)</td>
             <td>
-              App build and update delivery (update checks include your device's IP address); push
-              notification delivery (push token and a fixed, generic notification text without names
-              or message content).
-              <strong>Still in use; we plan to switch both off before the public release</strong>
-              (notifications then go directly through Apple/Google, store builds do not check for
-              updates)
+              App builds; update delivery only for beta builds made before 2026-12-02 (their update
+              checks include your device's IP address; builds made since then do not check for
+              updates); push notification delivery (push token and a fixed, generic notification
+              text without names or message content).
+              <strong
+                >Push delivery is still in use; we plan to switch it off before the public
+                release</strong
+              >
+              (notifications then go directly through Apple/Google)
             </td>
             <td>USA</td>
           </tr>
@@ -331,9 +333,9 @@
         <strong>12 months after the case is closed</strong>; cases involving child safety, a legal
         claim or a request from an authority are kept as long as required. They stay even if the
         reporter or the reported user deletes their account, but the reporter's account link is
-        removed on deletion. Your blocks are deleted with your account.
-        <strong>[TO BE VERIFIED]</strong>: the automatic 12-month deletion job is being added; until
-        then we delete these records manually.
+        removed on deletion. Your blocks are deleted with your account. These records, and the
+        technical deletion records below, are deleted automatically by a daily job once their 12
+        months have passed.
       </p>
       <p>
         <strong>Support emails</strong> are kept until the matter is resolved and for at most 24
@@ -343,8 +345,8 @@
       <p>
         <strong>Traffic records:</strong> as a hosting provider under Turkish Law No. 5651, we keep
         traffic records (IP address, connection time; no content) for <strong>1 year</strong> and
-        then delete them. <strong>[TO BE VERIFIED]</strong>: the 1-year retention is being
-        configured on our server; until then these records may be deleted sooner.
+        then delete them: the record of each day is sealed (encrypted, tamper-evident) and destroyed
+        automatically after 366 days.
       </p>
       <p>
         <strong>Beta data policy.</strong> When the beta program ends, your account and content are
@@ -392,18 +394,23 @@
           build environment; production builds have a hard kill switch).
         </li>
         <li>
-          KVKK Article 9 safeguards for the remaining recipients abroad — **requires legal review**;
-          explicit consent is not used for these regular transfers.
+          KVKK Article 9 safeguards for the remaining recipients abroad —
+          <strong>requires legal review</strong>; explicit consent is not used for these regular
+          transfers.
         </li>
         <li>
-          1-year traffic-record retention (Law No. 5651) — <strong>[TO BE VERIFIED]</strong> once
-          configured on the server.
+          1-year traffic-record retention (Law No. 5651) —
+          <strong>VERIFIED 2026-12-02</strong> (daily sealed record, hash chain intact, destroyed
+          after 366 days).
         </li>
         <li>
-          Automatic deletion of moderation records after 12 months —
-          <strong>[TO BE VERIFIED]</strong> once the job is added.
+          Automatic deletion of moderation records and deletion records after 12 months —
+          <strong>VERIFIED 2026-12-02</strong> (daily job on the server).
         </li>
-        <li>Location metadata in videos — removal planned before the public release.</li>
+        <li>
+          Location metadata in videos — removed before upload in builds made from 2026-12-02 on;
+          older beta builds do not remove it.
+        </li>
       </ol>
     </main>
     <footer>
