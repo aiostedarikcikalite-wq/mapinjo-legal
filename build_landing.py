@@ -6,7 +6,7 @@ Mağaza bağlantıları gelince STORE_* değişkenlerini doldurup yeniden çalı
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-STORE_IOS = ""      # App Store yayınından sonra
+STORE_IOS = "https://apps.apple.com/tr/app/id6831568303"  # şimdilik yalnız Türkiye App Store
 STORE_ANDROID = ""  # Google Play yayınından sonra
 WEB_APP = ""        # https://app.mapinjo.com yayına girince
 
@@ -18,7 +18,7 @@ T = {
         "tagline": "Plan it. Live it. Share it.",
         "lead": "A travel planner and journal in one app. Plan day by day on a map with your travel buddies, keep every reservation in one place, then turn the trip into a journal you will want to reread.",
         "soon_ios": "Coming soon to the App Store", "soon_android": "Coming soon to Google Play",
-        "ios": "Download on the App Store", "android": "Get it on Google Play",
+        "ios": "Download on the App Store (Türkiye)", "android": "Get it on Google Play",
         "web": "Open in your browser", "web_soon": "Web version coming soon",
         "how_h": "One app for the whole trip",
         "how": [("Plan", "Add places, sort them into days and see each day as a route on the map."),
