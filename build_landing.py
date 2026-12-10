@@ -152,6 +152,7 @@ def page(t: dict) -> str:
 <html lang="{t['lang']}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6831568303">
 <title>{esc(t['title'])}</title>
 <meta name="description" content="{esc(t['desc'])}">
 <link rel="alternate" hreflang="en" href="https://mapinjo.com/"><link rel="alternate" hreflang="tr" href="https://mapinjo.com/tr/">
